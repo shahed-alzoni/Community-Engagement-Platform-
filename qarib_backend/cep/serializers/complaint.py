@@ -3,7 +3,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from rest_framework import serializers
 
-from cep.models import Complaint, ComplaintPhoto, ComplaintResolutionPhoto, ComplaintStatusEvent, ComplaintTransferEvent, Organization, OrganizationCategory
+from cep.models import Complaint, ComplaintPhoto, ComplaintRating, ComplaintResolutionPhoto, ComplaintStatusEvent, ComplaintTransferEvent, Organization, OrganizationCategory
 
 
 IMAGE_SIGNATURES = {
@@ -59,7 +59,20 @@ class ComplaintTransferSerializer(serializers.Serializer):
     organization = serializers.PrimaryKeyRelatedField(queryset=Organization.objects.all())
 
 
+class ComplaintRatingSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ComplaintRating
+        fields = ['stars', 'created_at']
+        read_only_fields = ['created_at']
+
+    def validate_stars(self, value):
+        if not 1 <= value <= 5:
+            raise serializers.ValidationError('Choose between 1 and 5 stars.')
+        return value
+
+
 class ComplaintSerializer(serializers.ModelSerializer):
+    rating = ComplaintRatingSerializer(read_only=True)
     organization_name = serializers.SerializerMethodField()
     organization_image_version = serializers.SerializerMethodField()
     category_image_version = serializers.SerializerMethodField()
@@ -88,7 +101,7 @@ class ComplaintSerializer(serializers.ModelSerializer):
             'id', 'reference', 'title', 'description', 'organization', 'category', 'organization_name',
             'organization_image_version', 'category_image_version',
             'location_label', 'latitude', 'longitude', 'status', 'photos', 'status_events', 'transfer_events',
-            'created_at', 'updated_at',
+            'rating', 'created_at', 'updated_at',
         ]
 
 

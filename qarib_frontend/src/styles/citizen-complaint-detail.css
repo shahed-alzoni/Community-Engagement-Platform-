@@ -31,6 +31,22 @@
 .citizen-detail-updates .complaint-history{margin-left:12px}
 .citizen-detail-updates .complaint-history>div{padding-bottom:17px}
 .citizen-detail-rejection h2 svg{color:#c55555}
+.complaint-rating-card{background:linear-gradient(145deg,#fff 55%,#f1fbfb);border:1px solid #d9edef}
+.complaint-rating-heading{display:flex;align-items:center;gap:13px}
+.complaint-rating-heading h2{margin:0;color:#122557}
+.complaint-rating-heading p{margin:4px 0 0;color:#64758c}
+.complaint-rating-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:15px;background:#e6f7f4;color:#0b9c9d}
+.complaint-rating-stars{display:flex;align-items:center;gap:5px;margin:15px 0;color:#bac8d6}
+.complaint-rating-stars .is-selected,.complaint-rating-stars button[aria-pressed="true"]{color:#f5ab35}
+.complaint-rating-stars button{display:grid;place-items:center;padding:3px;border:0;background:none;color:#c0ccd9;cursor:pointer;transition:transform .15s,color .15s}
+.complaint-rating-stars button:hover,.complaint-rating-stars button:focus-visible{color:#f5ab35;transform:scale(1.1);outline:2px solid #1ca5ad;outline-offset:2px;border-radius:6px}
+.complaint-rating-stars button:has(svg[fill="currentColor"]){color:#f5ab35}
+.complaint-rating-stars span{margin-left:8px;color:#48627b;font-weight:700}
+.complaint-rating-actions{display:flex;flex-wrap:wrap;gap:10px}
+.complaint-rating-actions button,.complaint-rating-reopen{padding:11px 17px;border:1px solid #0b9c9d;border-radius:11px;background:#099ba5;color:#fff;font:inherit;font-weight:750;cursor:pointer}
+.complaint-rating-actions button:nth-child(2){background:#fff;color:#1d6681;border-color:#c9dfe8}
+.complaint-rating-actions button:disabled{opacity:.6;cursor:wait}
+.representative-rating-card h2{display:flex;align-items:center;gap:8px}
 @media(max-width:760px){
   .portal-app--complaint .citizen-detail{padding:10px 13px calc(96px + env(safe-area-inset-bottom))}
   .portal-app--complaint .citizen-detail>.complaint-card{padding:17px;margin-top:9px}
