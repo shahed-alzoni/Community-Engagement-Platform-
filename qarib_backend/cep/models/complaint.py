@@ -92,3 +92,13 @@ class ComplaintResolutionPhoto(models.Model):
 
     class Meta:
         db_table = 'complaint_resolution_photos'
+
+
+class ComplaintRating(models.Model):
+    complaint = models.OneToOneField(Complaint, on_delete=models.CASCADE, related_name='rating')
+    stars = models.PositiveSmallIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'complaint_ratings'
+        constraints = [models.CheckConstraint(condition=models.Q(stars__gte=1, stars__lte=5), name='complaint_rating_stars_1_5')]

@@ -24,6 +24,34 @@ describe('authentication pages', () => {
     sessionStorage.clear()
   })
 
+  it('lets a citizen defer or submit a resolution rating while keeping details visible', async () => {
+    sessionStorage.setItem('qarib.accessToken', 'citizen-access')
+    sessionStorage.setItem('qarib.user', JSON.stringify({ id: 3, role: 'citizen', full_name: 'Test Citizen' }))
+    const complaint = {
+      id: 14, reference: 'QAR-RATED', title: 'Fixed water leak', description: 'A pipe leaked',
+      status: 'resolved', latitude: '33.513800', longitude: '36.276500',
+      created_at: '2026-11-13T00:00:00Z', photos: [],
+      status_events: [{ status: 'resolved', note: 'Fixed', created_at: '2026-11-14T00:00:00Z', resolution_photos: [] }],
+      rating: null,
+    }
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, options) => ({
+      ok: true,
+      json: async () => url.endsWith('/rating/') && options?.method === 'POST'
+        ? { stars: 4, created_at: '2026-11-15T00:00:00Z' } : complaint,
+    }))
+    renderAt('/citizen/complaints/14')
+    expect(await screen.findByRole('heading', { name: 'Rate resolution' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Complaint information' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Maybe later' }))
+    expect(screen.getByRole('heading', { name: 'Complaint information' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Rate resolution' }))
+    await userEvent.click(screen.getByRole('button', { name: '4 stars' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Submit rating' }))
+    expect(await screen.findByLabelText('Your rating: 4 out of 5 stars')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/complaints/14/rating/', expect.objectContaining({ method: 'POST' }))
+    expect(screen.queryByRole('button', { name: 'Submit rating' })).not.toBeInTheDocument()
+  })
+
   it('renders all registration fields required by the API', () => {
     renderAt('/register')
 

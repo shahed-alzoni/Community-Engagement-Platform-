@@ -1,4 +1,5 @@
 from django.http import FileResponse
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -6,9 +7,9 @@ from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from cep.models import Complaint, ComplaintPhoto, ComplaintResolutionPhoto, Organization, OrganizationCategory, User
+from cep.models import Complaint, ComplaintPhoto, ComplaintRating, ComplaintResolutionPhoto, Organization, OrganizationCategory, User
 from cep.serializers import ComplaintCreateSerializer, ComplaintSerializer
-from cep.serializers.complaint import ComplaintStatusChangeSerializer, ComplaintTransferSerializer
+from cep.serializers.complaint import ComplaintRatingSerializer, ComplaintStatusChangeSerializer, ComplaintTransferSerializer
 from cep.services.complaint import ComplaintService
 
 
@@ -71,7 +72,23 @@ class CitizenComplaintDetailView(generics.RetrieveAPIView):
     serializer_class = ComplaintSerializer
 
     def get_queryset(self):
-        return Complaint.objects.filter(citizen=self.request.user).select_related('organization', 'category').prefetch_related('photos', 'status_events__resolution_photos')
+        return Complaint.objects.filter(citizen=self.request.user).select_related('organization', 'category', 'rating').prefetch_related('photos', 'status_events__resolution_photos')
+
+
+class CitizenComplaintRatingView(APIView):
+    permission_classes = [IsCitizen]
+
+    def post(self, request, pk):
+        serializer = ComplaintRatingSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        with transaction.atomic():
+            complaint = get_object_or_404(Complaint.objects.select_for_update(), pk=pk, citizen=request.user)
+            if complaint.status != Complaint.Status.RESOLVED:
+                return Response({'detail': 'Only resolved complaints can be rated.'}, status=status.HTTP_400_BAD_REQUEST)
+            if ComplaintRating.objects.filter(complaint=complaint).exists():
+                return Response({'detail': 'This complaint has already been rated.'}, status=status.HTTP_400_BAD_REQUEST)
+            rating = ComplaintRating.objects.create(complaint=complaint, stars=serializer.validated_data['stars'])
+        return Response(ComplaintRatingSerializer(rating).data, status=status.HTTP_201_CREATED)
 
 
 class CitizenComplaintPhotoView(APIView):
@@ -112,7 +129,7 @@ class RepresentativeComplaintListView(generics.ListAPIView):
 
     def get_queryset(self):
         organization_id = self.request.user.active_organization_assignment.organization_id
-        return Complaint.objects.filter(organization_id=organization_id).select_related('organization', 'category').prefetch_related('photos', 'status_events__resolution_photos')
+        return Complaint.objects.filter(organization_id=organization_id).select_related('organization', 'category', 'rating').prefetch_related('photos', 'status_events__resolution_photos')
 
 
 class RepresentativeTransferOrganizationListView(APIView):
@@ -148,7 +165,7 @@ class RepresentativeComplaintDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         organization_id = self.request.user.active_organization_assignment.organization_id
-        return Complaint.objects.filter(organization_id=organization_id).select_related('organization', 'category').prefetch_related('photos', 'status_events__resolution_photos')
+        return Complaint.objects.filter(organization_id=organization_id).select_related('organization', 'category', 'rating').prefetch_related('photos', 'status_events__resolution_photos')
 
 
 class RepresentativeComplaintStatusView(APIView):
