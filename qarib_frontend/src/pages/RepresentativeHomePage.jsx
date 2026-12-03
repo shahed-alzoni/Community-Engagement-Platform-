@@ -1,4 +1,4 @@
-import { ArrowRight, Building2, CheckCircle2, ChevronRight, ClipboardList, MessageSquareText, RefreshCw } from 'lucide-react'
+import { ArrowRight, Building2, CalendarDays, CheckCircle2, ChevronRight, ClipboardList, MessageSquareText, RefreshCw } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 
@@ -67,7 +67,7 @@ export function RepresentativeHomePage() {
       <article><span className="representative-home-stat-icon progress"><RefreshCw size={23} /></span><strong>{count('in_progress')}</strong><small>In progress</small></article>
       <article><span className="representative-home-stat-icon resolved"><CheckCircle2 size={23} /></span><strong>{count('resolved')}</strong><small>Resolved</small></article>
     </section>
-    <div className="representative-home-actions"><button type="button" onClick={() => navigate('/representative/complaints')}><MessageSquareText size={28} /><strong>View complaints</strong><ChevronRight size={21} /></button></div>
+    <div className="representative-home-actions"><button type="button" onClick={() => navigate('/representative/complaints')}><MessageSquareText size={28} /><strong>View complaints</strong><ChevronRight size={21} /></button><button type="button" onClick={() => navigate('/representative/initiatives')}><CalendarDays size={28} /><strong>Manage initiatives</strong><ChevronRight size={21} /></button></div>
     <section className="representative-home-recent"><div className="representative-home-section-title"><h2>Recent complaints</h2><button type="button" onClick={() => navigate('/representative/complaints')}>View all <ArrowRight size={18} /></button></div>
       {error ? <p role="alert" className="complaint-error">{error}</p> : loading ? <p className="representative-home-empty">Loading complaints...</p> : recent.length ? <div className="representative-home-list">{recent.map((complaint) => <button type="button" key={complaint.id} className="representative-home-complaint" onClick={() => navigate(`/representative/complaints/${complaint.id}`)} aria-label={`Open complaint ${complaint.reference}: ${complaint.title}`}><ComplaintThumbnail complaint={complaint} /><span className="representative-home-complaint-copy"><strong>{complaint.title}</strong><small>{complaint.reference}{complaint.location_label ? ` · ${complaint.location_label}` : ''}</small><span className={`complaint-status complaint-status--${complaint.status}`}>{complaint.status.replaceAll('_', ' ')}</span></span><ChevronRight size={21} /></button>)}</div> : <p className="representative-home-empty">No complaints have been sent to your organization yet.</p>}
     </section>

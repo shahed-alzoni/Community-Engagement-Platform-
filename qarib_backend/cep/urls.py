@@ -3,6 +3,7 @@ from rest_framework_simplejwt.views import TokenRefreshView
 from cep.views.organization_image import OrganizationImageUploadView, OrganizationImageView
 from cep.views.organization_category import OrganizationCategoryListCreateView, OrganizationCategoryUpdateView, OrganizationCategoryImageView
 from cep.views.complaint import CitizenResolutionPhotoView, RepresentativeComplaintListView, RepresentativeComplaintDetailView, RepresentativeComplaintPhotoView, RepresentativeComplaintStatusView, RepresentativeResolutionPhotoView, RepresentativeTransferOrganizationListView, RepresentativeComplaintTransferView
+from cep.views.initiative import CitizenInitiativeDetailView, CitizenInitiativeFeedbackView, CitizenInitiativeListView, RepresentativeInitiativeDetailView, RepresentativeInitiativeFeedbackView, RepresentativeInitiativeListCreateView
 
 from cep.views import (
     CitizenRegistrationView,
@@ -35,6 +36,12 @@ from cep.views import (
 app_name = "cep"
 
 urlpatterns = [
+    path('initiatives/', CitizenInitiativeListView.as_view(), name='citizen-initiatives'),
+    path('initiatives/<int:pk>/', CitizenInitiativeDetailView.as_view(), name='citizen-initiative-detail'),
+    path('initiatives/<int:pk>/feedback/', CitizenInitiativeFeedbackView.as_view(), name='citizen-initiative-feedback'),
+    path('representative/initiatives/', RepresentativeInitiativeListCreateView.as_view(), name='representative-initiatives'),
+    path('representative/initiatives/<int:pk>/', RepresentativeInitiativeDetailView.as_view(), name='representative-initiative-detail'),
+    path('representative/initiatives/<int:pk>/feedback/', RepresentativeInitiativeFeedbackView.as_view(), name='representative-initiative-feedback'),
     path("auth/register/", CitizenRegistrationView.as_view(), name="citizen-register"),
     path("auth/register/confirm/", CitizenRegistrationConfirmView.as_view(), name="citizen-register-confirm"),
     path("auth/register/resend/", CitizenRegistrationResendView.as_view(), name="citizen-register-resend"),

@@ -296,3 +296,40 @@ export async function fetchComplaintPhoto(complaintId, photoId) {
   if (!response.ok) throw new ApiError('Could not load the complaint photo.')
   return response.blob()
 }
+
+export function fetchInitiatives({ date = '', location = '' } = {}) {
+  const query = new URLSearchParams()
+  if (date) query.set('date', date)
+  if (location.trim()) query.set('location', location.trim())
+  return request(`/initiatives/${query.size ? `?${query}` : ''}`, { authenticated: true })
+}
+
+export function fetchInitiative(id) {
+  return request(`/initiatives/${id}/`, { authenticated: true })
+}
+
+export function submitInitiativeFeedback(id, text) {
+  return request(`/initiatives/${id}/feedback/`, { method: 'POST', payload: { text }, authenticated: true })
+}
+
+export function fetchRepresentativeInitiatives() {
+  return request('/representative/initiatives/', { authenticated: true })
+}
+
+export function fetchRepresentativeInitiative(id) {
+  return request(`/representative/initiatives/${id}/`, { authenticated: true })
+}
+
+export function saveRepresentativeInitiative(id, payload) {
+  return request(id ? `/representative/initiatives/${id}/` : '/representative/initiatives/', {
+    method: id ? 'PATCH' : 'POST', payload, authenticated: true,
+  })
+}
+
+export function deleteRepresentativeInitiative(id) {
+  return request(`/representative/initiatives/${id}/`, { method: 'DELETE', authenticated: true })
+}
+
+export function fetchInitiativeFeedback(id) {
+  return request(`/representative/initiatives/${id}/feedback/`, { authenticated: true })
+}
