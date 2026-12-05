@@ -1,11 +1,11 @@
-import { ArrowLeft, CalendarDays, Check, CheckCircle2, Clipboard, Clock3, FileText, MapPin, XCircle } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Check, CheckCircle2, Clipboard, Clock3, FileText, MapPin, Star, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 
 import { ComplaintMap } from '../components/complaints/ComplaintMap'
 import { ResolutionPhoto } from '../components/complaints/ResolutionPhoto'
 import { PortalLayout } from '../components/portal/PortalLayout'
-import { fetchComplaintPhoto, fetchMyComplaint } from '../services/authApi'
+import { ApiError, fetchComplaintPhoto, fetchMyComplaint, submitComplaintRating } from '../services/authApi'
 import '../styles/complaints.css'
 import '../styles/citizen-complaint-detail.css'
 
@@ -41,6 +41,23 @@ export function CitizenComplaintDetailPage() {
   const [complaint, setComplaint] = useState(null)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
+  const [stars, setStars] = useState(0)
+  const [ratingDeferred, setRatingDeferred] = useState(false)
+  const [ratingSaving, setRatingSaving] = useState(false)
+  const [ratingError, setRatingError] = useState('')
+
+  async function saveRating() {
+    if (!stars) { setRatingError('Choose a star rating first.'); return }
+    setRatingSaving(true)
+    setRatingError('')
+    try {
+      const rating = await submitComplaintRating(complaint.id, stars)
+      setComplaint((current) => ({ ...current, rating }))
+    } catch (requestError) {
+      const fieldError = requestError instanceof ApiError ? requestError.errors?.stars : null
+      setRatingError(Array.isArray(fieldError) ? fieldError[0] : requestError.message || 'Could not save your rating.')
+    } finally { setRatingSaving(false) }
+  }
 
   async function copyReference() {
     if (!complaint) return
@@ -93,6 +110,7 @@ export function CitizenComplaintDetailPage() {
       })}</div><p className="complaint-progress-note">{progressNote}</p></section>
       <section className={`complaint-card citizen-detail-info ${complaint.status === 'pending' ? 'citizen-detail-info--pending' : ''}`}><h2>Complaint information</h2><div className="citizen-detail-info-layout"><div className="citizen-detail-info-text"><div className="complaint-info-row"><MapPin size={20} /><span>{complaint.location_label || `${Number(complaint.latitude).toFixed(5)}, ${Number(complaint.longitude).toFixed(5)}`}</span></div><div className="complaint-info-row"><CalendarDays size={20} /><span>Submitted on {new Date(complaint.created_at).toLocaleDateString()}</span></div><div className="complaint-info-row"><FileText size={20} /><p className="complaint-description">{complaint.description}</p></div></div>{complaint.status === 'pending' ? <div className="citizen-detail-preview" aria-label="Complaint location and photos"><div className="citizen-detail-map-preview"><ComplaintMap latitude={complaint.latitude} longitude={complaint.longitude} readOnly /></div>{complaint.photos.length ? <div className="citizen-detail-preview-photos">{complaint.photos.map((photo) => <ComplaintPhoto key={photo.id} complaintId={complaint.id} photoId={photo.id} />)}</div> : null}</div> : null}</div></section>
       {resolution ? <section className="complaint-card citizen-detail-resolution"><h2><CheckCircle2 size={24} /> Resolution</h2>{resolution.note ? <p>{resolution.note}</p> : null}<div className="citizen-detail-date"><CalendarDays size={17} /> Resolved on {new Date(resolution.created_at).toLocaleDateString()}</div>{complaint.photos.length || resolution.resolution_photos?.length ? <div className="citizen-detail-before-after">{complaint.photos.length ? <PhotoGroup label="Before">{complaint.photos.map((photo) => <ComplaintPhoto key={photo.id} complaintId={complaint.id} photoId={photo.id} />)}</PhotoGroup> : null}{resolution.resolution_photos?.length ? <PhotoGroup label="After">{resolution.resolution_photos.map((photo) => <ResolutionPhoto key={photo.id} complaintId={complaint.id} photoId={photo.id} />)}</PhotoGroup> : null}</div> : null}</section> : null}
+      {resolution ? <section className="complaint-card complaint-rating-card" aria-label="Rate resolution"><div className="complaint-rating-heading"><span className="complaint-rating-icon"><Star size={23} /></span><div><h2>Rate resolution</h2><p>{complaint.rating ? 'Thank you for sharing your feedback.' : 'How satisfied are you with the resolution?'}</p></div></div>{complaint.rating ? <div className="complaint-rating-stars" aria-label={`Your rating: ${complaint.rating.stars} out of 5 stars`}>{[1, 2, 3, 4, 5].map((value) => <Star key={value} size={29} fill={value <= complaint.rating.stars ? 'currentColor' : 'none'} className={value <= complaint.rating.stars ? 'is-selected' : ''} />)}<span>Your rating</span></div> : ratingDeferred ? <button className="complaint-rating-reopen" type="button" onClick={() => setRatingDeferred(false)}>Rate resolution</button> : <><div className="complaint-rating-stars" role="group" aria-label="Choose a rating">{[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" aria-label={`${value} ${value === 1 ? 'star' : 'stars'}`} aria-pressed={stars === value} onClick={() => { setStars(value); setRatingError('') }}><Star size={32} fill={value <= stars ? 'currentColor' : 'none'} /></button>)}</div>{ratingError ? <p className="complaint-error" role="alert">{ratingError}</p> : null}<div className="complaint-rating-actions"><button type="button" onClick={saveRating} disabled={ratingSaving}>{ratingSaving ? 'Saving...' : 'Submit rating'}</button><button type="button" onClick={() => { setRatingDeferred(true); setRatingError('') }}>Maybe later</button></div></>}</section> : null}
       {rejection ? <section className="complaint-card citizen-detail-rejection"><h2><XCircle size={23} /> Rejection reason</h2><p>{rejection.note}</p><div className="citizen-detail-date"><CalendarDays size={17} /> Rejected on {new Date(rejection.created_at).toLocaleDateString()}</div></section> : null}
       {complaint.status !== 'pending' ? <section className="complaint-card citizen-detail-location"><h2><MapPin size={21} /> Complaint location</h2><div className="complaint-detail-map"><ComplaintMap latitude={complaint.latitude} longitude={complaint.longitude} readOnly /></div></section> : null}
       {!resolution && complaint.status !== 'pending' && complaint.photos.length ? <section className="complaint-card citizen-detail-evidence"><h2>Photos you added</h2><div className="citizen-detail-photo-grid">{complaint.photos.map((photo) => <ComplaintPhoto key={photo.id} complaintId={complaint.id} photoId={photo.id} />)}</div></section> : null}

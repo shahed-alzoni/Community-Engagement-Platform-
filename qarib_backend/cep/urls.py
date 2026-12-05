@@ -2,7 +2,7 @@ from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
 from cep.views.organization_image import OrganizationImageUploadView, OrganizationImageView
 from cep.views.organization_category import OrganizationCategoryListCreateView, OrganizationCategoryUpdateView, OrganizationCategoryImageView
-from cep.views.complaint import CitizenResolutionPhotoView, RepresentativeComplaintListView, RepresentativeComplaintDetailView, RepresentativeComplaintPhotoView, RepresentativeComplaintStatusView, RepresentativeResolutionPhotoView, RepresentativeTransferOrganizationListView, RepresentativeComplaintTransferView
+from cep.views.complaint import CitizenComplaintRatingView, CitizenResolutionPhotoView, RepresentativeComplaintListView, RepresentativeComplaintDetailView, RepresentativeComplaintPhotoView, RepresentativeComplaintStatusView, RepresentativeResolutionPhotoView, RepresentativeTransferOrganizationListView, RepresentativeComplaintTransferView
 from cep.views.initiative import CitizenInitiativeDetailView, CitizenInitiativeFeedbackView, CitizenInitiativeListView, RepresentativeInitiativeDetailView, RepresentativeInitiativeFeedbackView, RepresentativeInitiativeListCreateView
 
 from cep.views import (
@@ -95,6 +95,7 @@ urlpatterns = [
     path("complaints/organizations/", ComplaintOrganizationListView.as_view(), name="complaint-organizations"),
     path("complaints/", CitizenComplaintListCreateView.as_view(), name="citizen-complaints"),
     path("complaints/<int:pk>/", CitizenComplaintDetailView.as_view(), name="citizen-complaint-detail"),
+    path("complaints/<int:pk>/rating/", CitizenComplaintRatingView.as_view(), name="citizen-complaint-rating"),
     path("complaints/<int:pk>/photos/<int:photo_id>/", CitizenComplaintPhotoView.as_view(), name="citizen-complaint-photo"),
     path("complaints/<int:pk>/resolution-photos/<int:photo_id>/", CitizenResolutionPhotoView.as_view(), name="citizen-resolution-photo"),
     path("representative/complaints/", RepresentativeComplaintListView.as_view(), name="representative-complaints"),

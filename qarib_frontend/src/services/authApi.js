@@ -227,6 +227,10 @@ export function fetchMyComplaint(id) {
   return request(`/complaints/${id}/`, { authenticated: true })
 }
 
+export function submitComplaintRating(id, stars) {
+  return request(`/complaints/${id}/rating/`, { method: 'POST', payload: { stars }, authenticated: true })
+}
+
 export function fetchRepresentativeComplaints() {
   return request('/representative/complaints/', { authenticated: true })
 }
