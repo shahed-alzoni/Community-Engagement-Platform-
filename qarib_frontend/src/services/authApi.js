@@ -312,8 +312,8 @@ export function fetchInitiative(id) {
   return request(`/initiatives/${id}/`, { authenticated: true })
 }
 
-export function submitInitiativeFeedback(id, text) {
-  return request(`/initiatives/${id}/feedback/`, { method: 'POST', payload: { text }, authenticated: true })
+export function submitInitiativeFeedback(id, rating, text = '') {
+  return request(`/initiatives/${id}/feedback/`, { method: 'POST', payload: { rating, text }, authenticated: true })
 }
 
 export function fetchRepresentativeInitiatives() {
@@ -325,9 +325,28 @@ export function fetchRepresentativeInitiative(id) {
 }
 
 export function saveRepresentativeInitiative(id, payload) {
+  if (typeof File !== 'undefined' && payload.cover_image instanceof File) {
+    const form = new FormData()
+    Object.entries(payload).forEach(([key, value]) => {
+      if (value !== '' && value != null) form.append(key, value)
+    })
+    return authenticatedFetch(`${API_BASE_URL}${id ? `/representative/initiatives/${id}/` : '/representative/initiatives/'}`, {
+      method: id ? 'PATCH' : 'POST', body: form,
+    }).then(async (response) => {
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new ApiError(data.detail ?? 'Could not save the initiative.', data)
+      return data
+    })
+  }
   return request(id ? `/representative/initiatives/${id}/` : '/representative/initiatives/', {
     method: id ? 'PATCH' : 'POST', payload, authenticated: true,
   })
+}
+
+export async function fetchInitiativeCover(id) {
+  const response = await authenticatedFetch(`${API_BASE_URL}/initiatives/${id}/cover/`, {})
+  if (!response.ok) throw new ApiError('Could not load the initiative cover.')
+  return response.blob()
 }
 
 export function deleteRepresentativeInitiative(id) {

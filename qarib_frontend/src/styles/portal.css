@@ -26,5 +26,6 @@
   .portal-complaint-bottom-nav button.active{background:#eaf8fb;color:#078b92;font-weight:800}
   .portal-complaint-bottom-nav button:focus-visible{outline:2px solid #0a9da8;outline-offset:-2px}
   .portal-complaint-bottom-nav--representative{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .portal-app--citizen .portal-complaint-bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
   .portal-app--representative .portal-content{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
 }

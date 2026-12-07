@@ -3,7 +3,7 @@ from rest_framework_simplejwt.views import TokenRefreshView
 from cep.views.organization_image import OrganizationImageUploadView, OrganizationImageView
 from cep.views.organization_category import OrganizationCategoryListCreateView, OrganizationCategoryUpdateView, OrganizationCategoryImageView
 from cep.views.complaint import CitizenComplaintRatingView, CitizenResolutionPhotoView, RepresentativeComplaintListView, RepresentativeComplaintDetailView, RepresentativeComplaintPhotoView, RepresentativeComplaintStatusView, RepresentativeResolutionPhotoView, RepresentativeTransferOrganizationListView, RepresentativeComplaintTransferView
-from cep.views.initiative import CitizenInitiativeDetailView, CitizenInitiativeFeedbackView, CitizenInitiativeListView, RepresentativeInitiativeDetailView, RepresentativeInitiativeFeedbackView, RepresentativeInitiativeListCreateView
+from cep.views.initiative import CitizenInitiativeDetailView, CitizenInitiativeFeedbackView, CitizenInitiativeListView, InitiativeCoverImageView, RepresentativeInitiativeDetailView, RepresentativeInitiativeFeedbackView, RepresentativeInitiativeListCreateView
 
 from cep.views import (
     CitizenRegistrationView,
@@ -38,6 +38,7 @@ app_name = "cep"
 urlpatterns = [
     path('initiatives/', CitizenInitiativeListView.as_view(), name='citizen-initiatives'),
     path('initiatives/<int:pk>/', CitizenInitiativeDetailView.as_view(), name='citizen-initiative-detail'),
+    path('initiatives/<int:pk>/cover/', InitiativeCoverImageView.as_view(), name='initiative-cover-image'),
     path('initiatives/<int:pk>/feedback/', CitizenInitiativeFeedbackView.as_view(), name='citizen-initiative-feedback'),
     path('representative/initiatives/', RepresentativeInitiativeListCreateView.as_view(), name='representative-initiatives'),
     path('representative/initiatives/<int:pk>/', RepresentativeInitiativeDetailView.as_view(), name='representative-initiative-detail'),

@@ -546,7 +546,7 @@ describe('authentication pages', () => {
     expect(within(summary).getByText('In progress').closest('article')).toHaveTextContent('1')
     expect(within(summary).getByText('Resolved').closest('article')).toHaveTextContent('1')
     expect(screen.getByRole('navigation', { name: 'Representative pages' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Add event' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add initiative' })).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledWith('/api/v1/representative/complaints/', expect.any(Object))
   })
 
