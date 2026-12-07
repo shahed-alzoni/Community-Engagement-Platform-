@@ -20,6 +20,9 @@ import { CitizenComplaintDetailPage } from './pages/CitizenComplaintDetailPage'
 import { CitizenComplaintSubmittedPage } from './pages/CitizenComplaintSubmittedPage'
 import { RepresentativeComplaintsPage } from './pages/RepresentativeComplaintsPage'
 import { RepresentativeComplaintDetailPage } from './pages/RepresentativeComplaintDetailPage'
+import { InitiativesPage } from './pages/InitiativesPage'
+import { InitiativeDetailPage } from './pages/InitiativeDetailPage'
+import { InitiativeEditorPage } from './pages/InitiativeEditorPage'
 
 export default function App() {
   return (
@@ -32,11 +35,17 @@ export default function App() {
       <Route path="/representative/home" element={<RepresentativeHomePage />} />
       <Route path="/representative/complaints" element={<RepresentativeComplaintsPage />} />
       <Route path="/representative/complaints/:complaintId" element={<RepresentativeComplaintDetailPage />} />
+      <Route path="/representative/initiatives" element={<InitiativesPage representative />} />
+      <Route path="/representative/initiatives/new" element={<InitiativeEditorPage />} />
+      <Route path="/representative/initiatives/:initiativeId" element={<InitiativeDetailPage representative />} />
+      <Route path="/representative/initiatives/:initiativeId/edit" element={<InitiativeEditorPage />} />
       <Route path="/citizen/home" element={<CitizenHomePage />} />
       <Route path="/citizen/complaints" element={<CitizenComplaintsPage />} />
       <Route path="/citizen/complaints/new" element={<CitizenNewComplaintPage />} />
       <Route path="/citizen/complaints/:complaintId/submitted" element={<CitizenComplaintSubmittedPage />} />
       <Route path="/citizen/complaints/:complaintId" element={<CitizenComplaintDetailPage />} />
+      <Route path="/citizen/initiatives" element={<InitiativesPage />} />
+      <Route path="/citizen/initiatives/:initiativeId" element={<InitiativeDetailPage />} />
       <Route path="/portal/profile" element={<PortalProfilePage />} />
       <Route path="/admin/accounts" element={<AdminAccountsPage />} />
       <Route path="/admin/accounts/:userId" element={<AdminUserDetailPage />} />

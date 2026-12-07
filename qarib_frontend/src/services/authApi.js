@@ -300,3 +300,59 @@ export async function fetchComplaintPhoto(complaintId, photoId) {
   if (!response.ok) throw new ApiError('Could not load the complaint photo.')
   return response.blob()
 }
+
+export function fetchInitiatives({ date = '', location = '' } = {}) {
+  const query = new URLSearchParams()
+  if (date) query.set('date', date)
+  if (location.trim()) query.set('location', location.trim())
+  return request(`/initiatives/${query.size ? `?${query}` : ''}`, { authenticated: true })
+}
+
+export function fetchInitiative(id) {
+  return request(`/initiatives/${id}/`, { authenticated: true })
+}
+
+export function submitInitiativeFeedback(id, rating, text = '') {
+  return request(`/initiatives/${id}/feedback/`, { method: 'POST', payload: { rating, text }, authenticated: true })
+}
+
+export function fetchRepresentativeInitiatives() {
+  return request('/representative/initiatives/', { authenticated: true })
+}
+
+export function fetchRepresentativeInitiative(id) {
+  return request(`/representative/initiatives/${id}/`, { authenticated: true })
+}
+
+export function saveRepresentativeInitiative(id, payload) {
+  if (typeof File !== 'undefined' && payload.cover_image instanceof File) {
+    const form = new FormData()
+    Object.entries(payload).forEach(([key, value]) => {
+      if (value !== '' && value != null) form.append(key, value)
+    })
+    return authenticatedFetch(`${API_BASE_URL}${id ? `/representative/initiatives/${id}/` : '/representative/initiatives/'}`, {
+      method: id ? 'PATCH' : 'POST', body: form,
+    }).then(async (response) => {
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new ApiError(data.detail ?? 'Could not save the initiative.', data)
+      return data
+    })
+  }
+  return request(id ? `/representative/initiatives/${id}/` : '/representative/initiatives/', {
+    method: id ? 'PATCH' : 'POST', payload, authenticated: true,
+  })
+}
+
+export async function fetchInitiativeCover(id) {
+  const response = await authenticatedFetch(`${API_BASE_URL}/initiatives/${id}/cover/`, {})
+  if (!response.ok) throw new ApiError('Could not load the initiative cover.')
+  return response.blob()
+}
+
+export function deleteRepresentativeInitiative(id) {
+  return request(`/representative/initiatives/${id}/`, { method: 'DELETE', authenticated: true })
+}
+
+export function fetchInitiativeFeedback(id) {
+  return request(`/representative/initiatives/${id}/feedback/`, { authenticated: true })
+}
